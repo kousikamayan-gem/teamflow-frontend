@@ -5,11 +5,15 @@ import { BASE_URL, STATUS_COLUMNS } from '../utils/constants';
 import TaskCard from '../components/TaskCard';
 import AddTaskModel from '../components/AddTaskModel';
 import { deleteProject } from '../utils/projectSlice';
+import Notification from '../components/Notification';
 
 const ProjectDetails = () => {
     const projectId = useParams().projectId;
     const [project, setProject] = useState(null);
     const [showTaskModel, setShowTaskModel] = useState(false);
+    const [editField, setEditField] = useState(null);
+    const [editForm, setEditForm] = useState(null);
+    const [notification, setNotification] = useState(null)
     const navigate = useNavigate();
     const user = useSelector((store) => store.user);
     if(!user) {
@@ -32,9 +36,16 @@ const ProjectDetails = () => {
             throw new Error("Unable to get project");
         }
         setProject(data);
+        setEditForm({
+            projectName: data.projectName ?? '',
+            description: data.description ?? ''
+        })
     }
     if(!project) { 
         return <p>Project Not found!</p>
+    }
+    const updateEditField = (field, value) => {
+        setEditForm(prev => ({...prev,[field]:value}));
     }
     const handleDeleteProject = async() => {
         const response = await fetch(BASE_URL+`/api/project/project/${projectId}`, {
@@ -55,6 +66,34 @@ const ProjectDetails = () => {
         }
         
     }
+    // Save project
+    const handleSave = async () => {
+        try {
+
+            const response = await fetch(BASE_URL + `/api/project/project/${projectId}`, {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${localStorage.getItem('token')}`
+                },
+                body: JSON.stringify({ projectName: editForm?.projectName, description: editForm?.description })
+            })
+            console.log({ projectName: editForm?.projectName, description: editForm?.description })
+            if(!response.ok) {
+                setNotification({type: 'error', message: "Failed to Save"})
+            }
+            const updatedProject = await response.json();
+            if(!updatedProject.isSuccess)
+            {
+                setNotification({type: 'error', message: "Failed to Save"})
+            }
+            setNotification({type: 'success', message: "Project Saved Succesfully!"})
+
+        } catch (error) {
+            setNotification({type: 'error', message: "Failed to Save"})
+            console.error(error)
+        }
+    }
     // Get All tasks from the projects
     const tasks = project.tasks;
   return (
@@ -64,21 +103,35 @@ const ProjectDetails = () => {
 
             {/* Project Details */}
             <div>
-                <h1 className="text-3xl font-bold">
-                    {project.projectName}
-                </h1>
-
-                <p className="text-base-content/70 mt-3">
-                    {project.description || 'No description available'}
-                </p>
+                {
+                    editField === 'projectName' ? (<input autoFocus className='input input-bordered w-full'
+                    onChange={(e) => updateEditField(editField, e.target.value)} value={editForm?.projectName ?? ''}/>) : 
+                    (<h1 className="text-3xl font-bold" onClick={()=> setEditField('projectName')}>
+                    {editForm.projectName ?? project.projectName}
+                </h1>)
+                }
+                
+                {
+                    editField === 'description' ? (<input autoFocus className='input input-bordered w-full'
+                    onChange={(e) => updateEditField(editField, e.target.value)} value={editForm?.description ?? ''}/>) : 
+                    (<p className="text-base-content/70 mt-3"  onClick={()=> setEditField('description')}>
+                    {editForm?.description || 'No description available'}
+                </p>)
+                }
             </div>
 
             {/* Action Buttons */}
             <div className="flex gap-3 shrink-0">
-
+                <button
+                      className="btn btn-sm btn-success btn-outline min-h-0 h-auto px-3 py-1"
+                      onClick={handleSave}
+                      disabled={editField === null}
+                  >
+                      Save
+                  </button>
                 <button
                     className="btn btn-primary"
-                    disabled={project.ownerId !== user.id}
+                    disabled={project?.ownerId !== user?.id}
                     onClick={() => setShowTaskModel(true)}
                 >
                     Add Task
@@ -86,7 +139,7 @@ const ProjectDetails = () => {
 
                 <button
                     className="btn btn-error"
-                    disabled={project.ownerId !== user.id}
+                    disabled={project?.ownerId !== user?.id}
                     onClick={handleDeleteProject}
                 >
                     Delete Project
@@ -155,6 +208,9 @@ const ProjectDetails = () => {
       {
         showTaskModel && <AddTaskModel onClose={()=> setShowTaskModel(false)} />
       }
+      {notification  && (
+                      <Notification type={notification.type} message={notification.message} onClose={() => setNotification(null)} />
+                  )}
       </>
   )
 }
