@@ -6,6 +6,7 @@ import TaskDetails from './pages/TaskDetails'
 import ProjectDetails from './pages/ProjectDetails'
 import { Provider } from 'react-redux'
 import { appStore} from './utils/appStore'
+import MainLayout from './pages/MainLayout'
 
 function App() {
 
@@ -14,9 +15,11 @@ function App() {
     <Routes>
       <Route path="/" element = {<Navigate to="/login-signup" />} />
       <Route path="/login-signup" element = {<LoginSignup />} />
+      <Route element={<MainLayout />}>
       <Route path="/dashboard" element = {<Dashboard />} />
       <Route path="/tasks/:taskId" element = {<TaskDetails />} />
       <Route path="/projects/:projectId" element = {<ProjectDetails />} />
+      </Route>
     </Routes>
     </Provider>
   )

@@ -4,7 +4,7 @@ import TaskList from './TaskList'
 import ProjectList from './ProjectList'
 
 const Body = () => {
-     const [activeTab, setActiveTab] = useState('my-tasks');
+  const [activeTab, setActiveTab] = useState('my-tasks');
   return (
     <div className='container mx-auto mt-4 flex flex-col items-center justify-center'>
         <div role="tablist" className="tabs tabs-border">

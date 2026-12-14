@@ -13,7 +13,7 @@ const ListCard = ({ item}) => {
 
     }
     return (
-        <li className="list-row w-full flex justify-between items-center m-5 p-4 border-b border-gray-200 bg-emerald-900">
+        <li className="list-row flex justify-between items-center m-5 p-4 border-b text-white border-gray-200 bg-emerald-900">
             <div>
                 <div>{item?.projectName ? item?.projectName : item?.title}</div>
                 <div className="text-xs uppercase font-semibold opacity-60">{item?.description}</div>

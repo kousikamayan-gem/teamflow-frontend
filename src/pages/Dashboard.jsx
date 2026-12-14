@@ -55,7 +55,6 @@ const Dashboard = () => {
   
   return (
     <div>
-      <Navbar />
       <div className='flex justify-between m-6'>
         <p className='text-2xl'>Dashboard</p>
         <div>
