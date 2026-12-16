@@ -67,6 +67,9 @@ const ProjectDetails = () => {
         }
 
     }
+    const hasChanges =  editForm != null && (editForm.projectName !== (project?.projectName ?? '') ||
+            editForm.description !== (project?.description ?? ''));
+    
     // Save project
     const handleSave = async () => {
         try {
@@ -89,6 +92,8 @@ const ProjectDetails = () => {
                 setNotification({ type: 'error', message: "Failed to Save" })
                 return;
             }
+            setProject((prev) => ({ ...prev, projectName: editForm.projectName, description: editForm.description}));
+            setEditField(null);
             setNotification({ type: 'success', message: "Project Saved Succesfully!" })
 
         } catch (error) {
@@ -148,7 +153,7 @@ const ProjectDetails = () => {
                         <button
                             className="btn btn-sm btn-success btn-outline min-h-0 h-auto px-3 py-1"
                             onClick={handleSave}
-                            disabled={editField === null}
+                            disabled={!hasChanges}
                         >
                             Save
                         </button>
@@ -209,7 +214,7 @@ const ProjectDetails = () => {
                         </span>
                     </div>
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                        {tasks.filter(t => t.status === 3).map(task => (<div key={task.id} className="bg-purple-200 border border-purple-300 rounded-lg p-4">
+                        {tasks.filter(t => t.status === 3).map(task => (<div key={task.id} className="cursor-pointer bg-purple-200 border border-purple-300 rounded-lg p-4 " onClick={() => { navigate(`/tasks/${task?.id}`) }}>
                             <h3 className="font-semibold text-purple-950">
                                 {task.title}
                             </h3>

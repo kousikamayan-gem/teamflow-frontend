@@ -65,8 +65,9 @@ const AddTaskModel = ({onClose}) => {
             if (!response.ok) {
                 throw new Error(data.message || 'Task creation failed');
             }
-            
-            dispatch(addTasks(data));
+            if(assignedToUserId === user.id) {
+                dispatch(addTasks(data));
+            }
             dispatch(addTaskToProject({projectId: data.projectId, task: data}))
             
             onClose();

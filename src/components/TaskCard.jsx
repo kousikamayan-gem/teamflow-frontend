@@ -16,12 +16,11 @@ const TaskCard = ({task}) => {
             </p>
              <div className="flex justify-between items-center">
                 <span className="text-sm text-gray-700">
-                    <icon name="calendar-days" />
-                    Due Date:
+                    
                 </span>
 
                 <span className="text-sm font-semibold text-gray-800">
-                    {new Date(task.dueDate ?? task.createdAt).toLocaleDateString()}
+                    Due Date: {new Date(task.dueDate ?? task.createdAt).toLocaleDateString()}
                 </span>
             </div>
             <div className="flex justify-end">

@@ -12,33 +12,27 @@ const TaskDetails = () => {
     const param = useParams();
     const navigate = useNavigate();
     const [task, setTask] = useState(null);
-    const [dueDate, setDuedate] = useState(null);
     const [editingField, setEditingField] = useState(null);
     const [editForm, setEditForm] = useState(null);
     const [notification, setNotification] = useState(null);
     const user = useSelector((store) => store.user);
-    const inputRef = useRef(null);
     const [users, setUsers] = useState([]);
     if (!user) {
         navigate('/login-signup');
     }
-    console.log("task param", param)
+    // console.log("task param", param)
     const taskId = param.taskId;
     useEffect(() => {
         fetchDropDownData();
     }, [taskId]);
     useEffect(() => {
-        console.log("users updated:", users);
+        // console.log("users updated:", users);
     }, [users]);
     const updateField = (field, value) => {
         // spread the previous state and update the specific field with the new value
         setEditForm((prev) => ({ ...prev, [field]: value }));
     }
-    const onMouseLeave = () => {
-        if (inputRef.current) {
-            inputRef.current.blur();
-        }
-    }
+    
     const fetchDropDownData = async () => {
         try {
             const headers = { 'Authorization': `Bearer ${localStorage.getItem('token')}` };
@@ -51,13 +45,8 @@ const TaskDetails = () => {
             }
             const newTask = await taskResponse.json();
             const userData = await userResponse.json();
-            console.log("userdata", userData);
+            // console.log("userdata", userData);
             setTask(newTask);
-            if (newTask && newTask.dueDate) {
-                setDuedate(newTask.dueDate)
-            } else {
-                setDuedate(newTask.createdAt)
-            }
             setUsers(userData);
             setEditForm({
                 title: newTask.title ?? '',
@@ -69,11 +58,17 @@ const TaskDetails = () => {
                 assignedToUserName: newTask.assignedToUserName ?? ''
             });
             // setEditingField(null);
-            console.log("users", users);
+            // console.log("users", users);
         } catch (error) {
             console.error(error)
         }
     }
+    const hasChanges = editForm !== null && (editForm.title !== (task?.title ?? '')||
+        editForm.description !== (task?.description ?? '') ||
+        editForm.priority !== (task?.priority ?? '') ||
+        editForm.status !== (task?.status ?? '') ||
+        editForm.dueDate !== (task?.dueDate?.slice(0, 10) ?? task?.createdAt?.slice(0, 10) ?? '') ||
+        editForm.assignedToUserId !== (task?.assignedToUserId ?? ''));
     if (!user) {
         navigate('/login-signup');
         return null;
@@ -120,7 +115,7 @@ const TaskDetails = () => {
                         'Content-Type': 'application/json',
                         'Authorization': `Bearer ${localStorage.getItem('token')}`
                     },
-                    body: JSON.stringify({ title: editForm.title, description: editForm.description, priority: editForm.priority, status: editForm.status, dueDate: dueDate, assignedToUserId: editForm.assignedToUserId })
+                    body: JSON.stringify({ title: editForm.title, description: editForm.description, priority: editForm.priority, status: editForm.status, dueDate: editForm.dueDate, assignedToUserId: editForm.assignedToUserId })
                 }
             );
 
@@ -130,12 +125,12 @@ const TaskDetails = () => {
 
             // If the API returns the updated task, use that response.
             const updatedTask = await response.json();
-            if (updatedTask.isUpdated) {
-                setNotification({ type: 'success', message: 'Task updated successfully!' });
-            } else {
-                setNotification({ type: 'error', message: 'Task update failed!' });
-            }
+            if (!updatedTask.isUpdated) {
+                setNotification({ type: 'error', message: 'Task update failed!' }); 
+            } 
+            setTask((prev) => ({ ...prev, title: editForm.title, description: editForm.description, priority: editForm.priority, status: editForm.status, dueDate: editForm.dueDate, assignedToUserId: editForm.assignedToUserId, assignedToUserName: editForm.assignedToUserName }));
             setEditingField(null);
+            setNotification({ type: 'success', message: 'Task updated successfully!' });
         } catch (error) {
             console.error('Unable to save task:', error);
             setNotification({ type: 'error', message: 'Task update failed!' });
@@ -212,7 +207,7 @@ const TaskDetails = () => {
                     <button
                         className="btn btn-sm btn-success btn-outline min-h-0 h-auto px-3 py-1"
                         onClick={handleSave}
-                        disabled={editingField === null}
+                        disabled={!hasChanges}
                     >
                         Save
                     </button>
@@ -303,7 +298,7 @@ const TaskDetails = () => {
                         <label className='label'>
                             <span className='label-text font-semibold'>Due Date</span>
                         </label>
-                        <input className='input input-bordered w-full' type='date' value={(editForm?.dueDate ?? '')?.slice(0, 10)} onChange={(e) => { setDuedate(e.target?.value); updateField('dueDate', e.target?.value) }} />
+                        <input className='input input-bordered w-full' type='date' value={(editForm?.dueDate ?? '')?.slice(0, 10)} onChange={(e) => { updateField('dueDate', e.target?.value) }} />
 
                     </div>
                 </div>
